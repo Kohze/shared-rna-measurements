@@ -1,0 +1,292 @@
+% XeLaTeX, two passes. Libraries and data used for the analyses are separate.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage{graphicx,booktabs,amsmath,amssymb,needspace,microtype,array,enumitem,placeins,xurl}
+\usepackage[super,comma,sort&compress]{natbib}
+\usepackage[unicode,hidelinks,pdfhighlight=/N]{hyperref}
+\hypersetup{pdfauthor={Robin Gounder and Samuel Schmidt},pdftitle={Reusing coding RNA can reverse the measured association between transcript leaders and ribosome occupancy},pdfkeywords={ribosome profiling, coding RNA, shared denominators, nonsense-mediated decay, replicate dependence}}
+\urlstyle{same}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\clubpenalty=10000 \widowpenalty=10000
+\raggedbottom
+\linespread{1.105}
+\renewcommand{\bibfont}{\linespread{1.075}\small\raggedright}
+\setlength{\bibsep}{5.3pt}
+\newcommand{\mkhead}[1]{\Needspace{6\baselineskip}\section*{#1}\addcontentsline{toc}{section}{#1}}
+\newcommand{\mksub}[1]{\Needspace{5\baselineskip}\subsection*{#1}}
+\newcommand{\codeword}[1]{{\small\ttfamily #1}}
+\newcommand{\legendtext}[1]{\par\smallskip\begingroup\small\raggedright\noindent #1\par\endgroup}
+\renewcommand{\topfraction}{.92}
+\renewcommand{\bottomfraction}{.86}
+\renewcommand{\textfraction}{.07}
+\renewcommand{\floatpagefraction}{.7}
+\title{\vspace{-1.6em}Reusing coding RNA can reverse the measured association\\between transcript leaders and ribosome occupancy}
+\author{Robin Gounder\textsuperscript{1}, Samuel Schmidt\textsuperscript{1,2}\\[3pt]
+{\small \textsuperscript{1}Vaionex Corporation}\\
+{\small \textsuperscript{2}Cornell University}\\
+{\small Correspondence: \href{mailto:robin@vaionex.com}{robin@vaionex.com}}}
+\date{24 December 2026}
+\begin{document}
+\maketitle
+\vspace{-1.1em}
+\begin{abstract}
+Coding RNA can enter both a measure of transcript leader abundance and a comparison of coding RNA with ribosome footprints. Its opposite signs create a potential source of negative correlation. We changed which RNA libraries supplied the two axes while keeping the footprint contrast fixed. Across 2,655 yeast genes, pooled correlation moved from \ensuremath{-}0.068 with shared libraries to +0.047 with separate libraries. The sign reversal was present for all nine starting pairs in this panel. When coverage was screened separately using a stricter 20 RPM threshold, only two of nine pilot choices retained a reversal. In matched upstream and downstream windows, reuse depressed correlations in both regions. We derive a covariance decomposition for any subset of reused indices. The consistent result is the downward shift with reuse. The sign of the residual association depends on the window and coverage filter.
+\end{abstract}
+{\raggedright\noindent\textbf{Keywords}\quad ribosome profiling, coding RNA, shared denominators, nonsense-mediated decay, replicate dependence\par}
+
+\mkhead{Introduction}
+
+Transcript boundaries,\cite{r1,r4} decay \cite{r5} and regulation by leader sequence \cite{r2,r3,r6} change the meaning of regional RNA counts. Noncanonical translation \cite{r7} and low polysome association \cite{r8} can coexist with transcription. An upstream event can depend on start identity,\cite{r9} temperature \cite{r10} or cellular state \cite{r11} and can affect both RNA and protein levels.\cite{r12}
+
+Alternative promoters and ends,\cite{r13,r14} splice assignment,\cite{r15} initiation-site detection \cite{r16} and variation in upstream repression \cite{r17} complicate comparisons even between independent samples. Biological buffering has separate developmental,\cite{r18} comparative \cite{r21} and expression-based evidence.\cite{r24,r33}
+
+Holding footprint measurements fixed isolates library sharing. Noise and ratio adjustment,\cite{r19,r20} footprint protocols,\cite{r22,r23} alternative protein termini,\cite{r25} replicate variability \cite{r26} and assignment of overlapping reads \cite{r27} remain relevant. Decay studies \cite{r28,r29,r30} and condition-specific examples \cite{r31,r32} provide biological reasons for observing a change in regional signal.
+
+\mkhead{Why this matters for noncanonical translation}
+
+Pearson described how functions of independent measurements can become correlated when an input is shared.\cite{r34} Kronmal developed the implications for regression with ratios.\cite{r35} In translation specifically, Larsson and colleagues showed that log ratios can correlate mechanically with cytosolic RNA \cite{r36} and implemented partial-variance analysis in anota.\cite{r37} Our comparison changes which library measurements enter the two contrasts while keeping the biological comparison fixed.
+
+Two transcripts from the same gene can carry different upstream starts. Preferential stabilization of the longer transcript could raise the amount of coding RNA without a proportional increase in the number of ribosomes on the main coding sequence. A tempting test uses the same RNA library twice, once to infer relative leader usage and once to normalize the coding footprints. A random excess of coding reads lowers the first quantity and raises the second.
+
+Spurious correlations in ratio-based translation analysis are well established. \href{https://doi.org/10.1093/nar/gkz223}{Oertlin and colleagues} developed an approach to differential translation that addresses this problem. \href{https://doi.org/10.1371/journal.pgen.1005206}{Csárdi and colleagues} analysed measurement reliability and correlated errors in yeast RNA and protein data. \href{https://doi.org/10.1186/s13059-026-04010-4}{Rao and colleagues} investigated buffering in mammals using several measurements of translation. Our question concerns two \emph{different contrasts}, and how much their measured covariance changes when exactly one, both or neither of the RNA libraries is shared. The algebra builds on standard balanced analysis of variance. The candidate contribution is its use as a reproducible diagnostic in a transcript-leader analysis.
+
+\mkhead{A sign change under the same biological comparison}
+
+We analysed the processed data of \href{https://doi.org/10.1038/s41467-026-78838-6}{Young, Wang and Guydosh} from \href{https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE308938}{GSE308938}. They mapped translation events associated with nonsense-mediated decay (NMD). We used three wild-type and three UPF1-loss RNA libraries along with two 80S ribosome libraries per state. For gene $g$, let $L$ be RNA density 175 to 25 nucleotides before its annotated start, $B$ interior coding RNA density and $F$ interior 80S footprint density. Write $\Delta$ for the log change from wild type to UPF1 loss. We analysed
+
+\[X=\Delta\log_2 L-\Delta\log_2 B,\qquad Y=\Delta\log_2 B-\Delta\log_2 F .\]
+
+Here $\Delta\log_2 L$ means log abundance in loss minus log abundance in wild type. $X$ is a change in relative upstream coverage, which can include overlapping or truncated RNA. $Y$ is an occupancy gap. Positive $Y$ indicates a smaller proportional increase, or greater decrease, in footprint density than in RNA.
+
+One wild-type and one loss RNA library yield nine possible measurements of each contrast. For each of the nine $X$ measurements we compared $Y$ calculated with both RNA samples reused, with either one reused, or with both replaced. The footprint component was held fixed. This design changes the sharing pattern while preserving the frequency with which each RNA library enters each quantity. Each pair of contrasts was centered over genes. We averaged covariance and the two variances separately before standardization.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.21}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.42\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.15\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.185\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.245\linewidth-2\tabcolsep\relax}}
+\toprule
+{\bfseries Upstream measure, 2,655 genes} & {\bfseries Same RNA} & {\bfseries Separate RNA} & {\bfseries Same minus separate} \\\midrule
+Difference in log ratios & \ensuremath{-}0.068 & +0.047 & \ensuremath{-}0.115 \\
+Ranks of the log contrasts & \ensuremath{-}0.058 & +0.054 & \ensuremath{-}0.112 \\
+Change in unlogged ratio & \ensuremath{-}0.085 & +0.066 & \ensuremath{-}0.150 \\
+Change in bounded share & \ensuremath{-}0.045 & +0.096 & \ensuremath{-}0.141 \\
+Earlier transcript-start estimate & +0.400 & +0.400 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par\smallskip
+
+The last predictor was calculated from a different study, the six pairs of wild-type and UPF1-loss transcription-start libraries of \href{https://doi.org/10.7554/eLife.06722}{Malabat et al.}. It was unchanged across rotations. Its equal correlations are required by the balanced design, providing a check on the comparison.
+
+For the log contrasts, the paired difference was \ensuremath{-}0.115 with an approximate gene-level 95\% interval of \ensuremath{-}0.132 to \ensuremath{-}0.097. Repeating the analysis in genes with at least 20 mean RNA reads per million (RPM) in the coding interior reduced this difference to \ensuremath{-}0.063. The estimate using separate libraries was +0.055. High abundance changes the magnitude of the problem.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{figures/fig1.pdf}
+\legendtext{\textbf{Figure 1.} Dependence on RNA library overlap. a, The opposite signs of coding RNA in two contrasts. b, Correlations for equal windows upstream and downstream, by the RNA sample reused across 3,009 genes. The 5\ensuremath{^{\prime}} and 3\ensuremath{^{\prime}} regions are genomic windows adjacent to the coding sequence, not assigned isoforms. Loss denotes the UPF1-loss library. c, Matched-window comparison in 3,009 genes. Intervals use \ensuremath{\pm}1.96 gene-level standard errors. The inner window lies within the coding region and overlaps the normalization interval. Dividing the upstream by the downstream signal removes the coding denominator. d, Sensitivity in the upstream-AUG panel of 2,655 genes. The vertical dashed line marks the original offset of 0.05 RPM. The dashed curves use a narrow window centered on the preceding AUG. Each solid curve uses a fixed region before the main start. Data sources in paper D / Young, Wang and Guydosh \cite{r30} and Malabat et al..\cite{r5}}
+\end{figure}
+
+\mkhead{A direct estimate of the covariance contribution}
+
+Let $i$ and $j$ index the RNA libraries in wild type and loss, respectively. Center each vector of gene values at each pair of indices. Denote the gene-average inner product by $\langle u,v\rangle=G^{-1}\sum_g u_g v_g$. Write $C_{=}$ for the average inner product between $X_{ij}$ and $Y_{ij}$ and $C_{\ne}$ for the average between $X_{ij}$ and $Y_{kl}$ with $i\ne k$ and $j\ne l$.
+
+For an additive contrast and $n_c$ libraries in each state $c$, let $X^c_i$ denote the mean at library $i$ of state $c$ over the other index, minus the grand mean. Define $Y^c_i$ in the same way. Then
+
+\[C_{=}-C_{\ne} =\sum_c \frac{1}{n_c-1}\sum_{i=1}^{n_c} \langle X^c_i,Y^c_i\rangle .\]
+
+To see this, fix a state. The sum of the mean-zero $Y^c_k$ over the indices $k\ne i$ is $-Y^c_i$. The average of the distinct pairs for this component is therefore $-1/(n_c-1)$ times its matched average. Cross-state products average to zero because each component has zero mean over its own index. The equality holds for finite data. No model of sequencing errors is needed for it.
+
+For the logarithmic contrasts above, the footprint vector is constant over the RNA indices. In each state the contribution becomes a within-state covariance of log leader and body measurements minus the within-state variance of log body. Both use library deviations after centering across genes. In the 3,009-gene comparison these terms summed over states were +0.00728 and \ensuremath{-}0.05825 in squared log units. Their sum, \ensuremath{-}0.05097, was the directly measured covariance change. The analogous downstream change was \ensuremath{-}0.04619. The coding variance canceled when one regional log contrast was subtracted from the other.
+
+This is a statement about what changed when samples were shared. It identifies neither the technical nor the biological fraction of the covariance. Variation in cell physiology shared between assays or replicate-specific growth states can be informative in other designs.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{figures/fig2.pdf}
+\legendtext{\textbf{Figure 2.} Partitioning the loss of covariance. Each row in a adds the negative body variance to its regional within-state covariance. The coding term is identical across regions, so it cancels in their difference. Values are rounded separately. In b, the labelled points show shared minus separated covariance. Subsets use the nearest upstream genomic AUG relative to the annotated start. The lower subset includes genes without an AUG in the searched interval. Neither subset establishes translation. Data sources in paper D / Young, Wang and Guydosh \cite{r30} and Malabat et al..\cite{r5}}
+\end{figure}
+
+\mkhead{Extension to any number of reused inputs}
+
+The decomposition is related to the bilinear treatment of variance components in generalized Sobol indices.\cite{r38} The distinction here is finite sampling. When an index is separated between contrasts, the second library must differ from the first. Independent resampling would allow the two draws to coincide. This difference is what produces the negative weight on each excluded index.
+
+Take a rectangular grid of independently indexed inputs, with $n_j\ge2$ levels of index $j$. For any transformation $X$, decompose the array as $X=\sum_S X_S$, using the following rule. For each subset $S$ of indices, subtract the marginal mean along each index in $S$ and average over each other index. These linear operations commute. The components sum to the original array because averaging and subtracting the average sum to the identity along every axis.
+
+Let $H_S$ be the average inner product of $X_S$ and $Y_S$ over genes and the full index grid. When the two measurements reuse exactly the indices in $A$, choose distinct values uniformly for the remaining indices. The resulting covariance is
+
+\[C_A=\sum_S H_S \prod_{j\in S\setminus A}\frac{-1}{n_j-1}.\]
+
+Terms with different subsets have an index along which one component averages to zero and the other is constant. Terms with the same subset acquire the factor above once for each nonshared index in that subset. This proves the identity, including nonlinear contrasts with interactions between inputs. It also explains why matching a subset of the samples can give a non-monotone result. If a biological replicate must be kept paired across assays, the paired block has to be represented by one index.
+
+We verified the general expression by direct enumeration for 4,300 combinations of simulated arrays and reuse patterns, including unequal dimensions and non-additive transformations. The largest absolute discrepancy was below $4\times10^{-16}$. Direct enumeration of the five principal empirical contrasts over genes and the 81 ordered library-pair combinations agreed with the tabulated results to within $4\times10^{-16}$.
+
+\mkhead{Specificity, zero counts and external checks}
+
+Albert et al. showed why the balance between reinforcement and buffering in yeast depends on the biological comparison.\cite{r39} Mechanism also matters. In a separate yeast study, Kumar et al. found limited support for widespread stimulation by Ded1 through suppression of upstream translation.\cite{r40} Neither observation can be adjudicated by the sign of one regional correlation.
+
+To avoid selecting on either analytical RNA pair, we used one wild-type and one loss library only for coverage screening. Each remaining pair then had exactly one partner with neither sample shared. Across the nine screens requiring at least 5 coding RPM in each pilot library, 2,560 distinct genes contributed. The correlations averaged \ensuremath{-}0.029 with reuse and +0.056 without it. All nine comparisons had the same sign reversal. At 20 RPM the averages were +0.012 and +0.076. The mean difference persisted while the average correlations were both positive. An alternative calculation used products of raw regional, coding and footprint signals with scale factors derived from the pilot RNA. Its corresponding standardized values at 5 RPM were \ensuremath{-}0.003 and +0.099. The unweighted products emphasize a few highly expressed genes and are supplied separately.
+
+With equal windows on both sides of the coding region, separate-library correlations were +0.0479 upstream and \ensuremath{-}0.0099 downstream. Their difference was +0.0578 with a gene-level interval of +0.0225 to +0.0931. The coding-window control gave \ensuremath{-}0.0042. Using the earlier reproducible gain in prior-AUG transcript share alone to select 595 genes gave an upstream-minus-downstream difference of +0.050 with an interval spanning zero. In 491 genes without an AUG in the preceding 200 bases, the difference was \ensuremath{-}0.141. This heterogeneity rules out a general claim that upstream coverage is always positively associated with the occupancy gap.
+
+In a second experiment using a different yeast background, \href{https://doi.org/10.1261/rna.079416.122}{Ganesan and colleagues} measured RNA and ribosome occupancy in \href{https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE186795}{GSE186795}. We compared the first study’s mean upstream log contrast against this study’s occupancy gap after loss of UPF2, across 2,789 common genes. The slope was 0.0395 (0.0239 to 0.0551), explaining 1.19\% of variation. The downstream slope was \ensuremath{-}0.0182 (\ensuremath{-}0.0407 to +0.0044). The tagged-UPF1 comparison also showed a positive upstream slope of 0.0385. The small residual association cannot be attributed specifically to NMD from this comparison alone.
+
+The offset exposes a second limitation. The principal 151-base measurement retained the sign reversal for offsets between 0.001 and 0.25 RPM. With 0.5 or 1 RPM both estimates were negative. For a nine-base window around the prior AUG the separate-library estimate was negative even at 0.05 RPM. When regional counts are near zero, a fixed offset can make the contrast largely reflect coding abundance. Separation removes a source of shared variation while leaving this distortion intact.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{figures/fig3.pdf}
+\legendtext{\textbf{Figure 3.} How much association transfers to independent libraries? Blue circles show upstream slopes and orange squares downstream slopes against the occupancy contrast in Ganesan et al. Intervals use \ensuremath{\pm}1.96 estimated standard errors across genes. Labels give common genes. The contrasts share data and represent different biological comparisons. The R\ensuremath{^2} column gives the proportion of variance accounted for by a single regional contrast. Slopes from the same experiment are dependent. Data sources in paper D / Young, Wang and Guydosh \cite{r30} and Ganesan et al..\cite{r29}}
+\end{figure}
+
+\textbf{Post hoc sensitivity analysis. Is a lower correlation the same as a sign reversal?}
+
+Across the nine pilot choices at 20 RPM, the regional log correlation with reuse was lower by 0.050 to 0.074. Only two choices crossed zero. At 5 RPM all nine log comparisons crossed zero, compared with three for the bounded share. For unscaled cross-products at 5 RPM, reuse lowered the correlation in only five of nine choices and the signed change ranged from \ensuremath{-}0.283 to +0.391. The covariance identity allows either sign. A systematic decrease in the log analysis therefore supplies no universal correction for other scales. The same six RNA libraries underlie the rotations.
+
+\mkhead{Do the extreme groups change direction too?}
+
+For each pairing of three wild-type and three loss libraries from Young, Wang and Guydosh\cite{r30}, we selected hosts at or beyond the 10th and 90th percentiles of the change in $\log_2$ leader to coding RNA ratio. Keeping these groups fixed, we subtracted the lower group’s mean change in $\log_2$ coding RNA minus $\log_2$ footprints from the upper group’s mean. Footprints stayed fixed across comparisons. We averaged equally over nine reused and 36 disjoint assignments. These assignments share observations.
+
+The sign reversal persisted for quartiles (\ensuremath{-}0.067 to +0.061) and after each of nine ways to omit one RNA library per condition. Deleting one chromosome at a time and recomputing the contrast gave \ensuremath{-}0.120 to \ensuremath{-}0.104 under reuse and +0.059 to +0.077 under separation. Restricting to 2,295 hosts with mean coding RNA of at least 20 RPM weakened the reused result to \ensuremath{-}0.012, versus +0.067 when separated.
+
+Among 3,009 overlapping eligible hosts with matched 151-nucleotide windows, the upstream contrast shifted from \ensuremath{-}0.095 to +0.062. Its downstream counterpart moved from \ensuremath{-}0.239 to \ensuremath{-}0.011. Sorting on upstream relative to downstream RNA, removing the explicit coding denominator, gave +0.039 to +0.047. The downstream window shows how much the reuse effect can vary with region choice. A residual positive contrast alone cannot identify a leader mechanism.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{figures/fig4.pdf}
+\legendtext{\textbf{Figure 4.} Tail contrasts with shared and separate RNA inputs. Each omission redefines the available pairings. Overlap between region analyses precludes treating them as independent replications. Source GSE308938.}
+\end{figure}
+
+\mkhead{Does pooling hide dependence on one library?}
+
+For each of the nine wild-type and UPF1-loss pairings we fixed the RNA inputs to the leader contrast. We then correlated that contrast across genes with the coding discrepancy using either the same pair or each of the four pairs that replace both libraries. We computed Pearson correlations separately before averaging the four. The main analysis pools centered moments before standardization. The two summaries need not coincide.
+
+In the 2,655-host panel the nine reused correlations ranged from \ensuremath{-}0.084 to \ensuremath{-}0.022. All 36 separate correlations were positive, from +0.006 to +0.097. Averaging the nine reused and 36 separate correlations gave \ensuremath{-}0.066 and +0.048, respectively. Thus pooling alone cannot explain the reversal.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{figures/fig5.pdf}
+\legendtext{\textbf{Figure 5.} Library-specific correlations on the same 3,009 hosts. a, Upstream window. b, Downstream window. Orange shows a reused library pair. Teal shows the mean of four correlations using disjoint RNA pairs for the second axis. Thin teal lines span those four values. Rows index libraries within wild type and UPF1 loss. The footprint contrast stays fixed\cite{r30}.}
+\end{figure}
+
+On the 3,009 matched hosts, all nine starting pairs again changed sign upstream when compared with their separate averages. Only three of nine changed sign downstream, although all nine shifted upward. Removing the explicit coding denominator by comparing upstream to downstream RNA gave no sign changes. The libraries recur across rows. The nine choices describe sensitivity to the available libraries, without providing nine independent tests. The stricter pilot analysis asks a different question because it reserves libraries for screening and changes which genes qualify.
+
+\FloatBarrier
+\mkhead{Methods and scope}
+
+UCSC distributes the sacCer3 assembly and sgdGene track,\cite{r41} drawing on the yeast annotation resource maintained by SGD.\cite{r42} The start-site comparison uses Malabat et al. \cite{r5} and their \href{https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE64139}{GSE64139 records}. GEO \cite{r43} also provides the studies of Young et al. \cite{r30} and Ganesan et al. \cite{r29} identified above by their series accessions.
+
+The starting panel used the public sacCer3 sequence and UCSC sgdGene annotation, checked against the main-start coordinates in Malabat supplementary file 4. We required unique, intact coding sequences, length at least 180 bases, no annotated coding intron or same-strand coding overlap, and at least 250 clear bases before the annotated start. We retained genes with at least 20 upstream-plus-direct TSS reads in each state in the original table and at least 60 normalized units per state in both independently reconstructed three-library groups. We required a mean 80S signal of 0.5 RPM and excluded the three NMD factors. The 2,655-gene comparison required a previous AUG 25–195 bases upstream. Removing the mean RNA coverage condition left the same number of genes. The equal-window panel dropped the AUG requirement and required at least 300 coding bases and at least 250 bases clear on each side.
+
+RNA was summed from the published coverage tracks. Ribosome 5\ensuremath{^{\prime}} ends were shifted 13 bases in the direction of transcription. We discarded 45 bases at each coding end and used median ratios to scale libraries within assays. The footprint term used the arithmetic mean within each state before logging. The upstream window was \ensuremath{-}175 through \ensuremath{-}25, with the downstream counterpart +25 through +175 relative to the final annotated coding base. The coding comparison window was +50 through +200 from the first coding base. The offset was added to summed signal before division by the number of positions. Bounded shares used $L/(L+B)$ after offsets. For raw ratios the offset was applied to the denominator alone.
+
+Intervals summarize variation over genes conditional on the observed libraries, using per-gene contributions to the pooled centered moments and first-order propagation for standardized quantities. They cannot establish precision across new experiments. Rotations reuse libraries and are not independent biological replicates. The analysis was prompted by a sign change noticed during spatial validation. The new comparison and several sensitivities were written down before their computation. No result here is a prospectively registered confirmation.
+
+\mkhead{Computational resources}
+
+The calculations and figures use NumPy,\cite{r44} pandas,\cite{r45} SciPy \cite{r46} and Matplotlib.\cite{r47}
+
+\FloatBarrier
+\mkhead{AI assistance}
+OpenAI Codex was used extensively to develop research questions, write and run analysis code, reanalyse published data, develop and test statistical comparisons, check references, prepare figures, interpret results, draft and revise the manuscript, and prepare the LaTeX files.
+\Needspace{9\baselineskip}
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+
+
+\bibitem{r1} Vicent Pelechano, Wu Wei, Lars M. Steinmetz (2013). \href{https://doi.org/10.1038/nature12121}{Extensive transcriptional heterogeneity revealed by isoform profiling}. \textit{Nature} · \nolinkurl{10.1038/nature12121}
+
+\bibitem{r2} Christina Akirtava, Gemma E May, C Joel McManus (2025). \href{https://doi.org/10.1093/nar/gkaf165}{Deciphering the landscape of cis-acting sequences in natural yeast transcript leaders}. \textit{Nucleic Acids Research} · \nolinkurl{10.1093/nar/gkaf165}
+
+\bibitem{r3} Gemma E May, Christina Akirtava, Matthew Agar-Johnson, Jelena Micic, John Woolford, Joel McManus (2023). \href{https://doi.org/10.7554/elife.69611}{Unraveling the influences of sequence and position on yeast uORF activity using massively parallel reporter systems and machine learning}. \textit{eLife} · \nolinkurl{10.7554/elife.69611}
+
+\bibitem{r4} Zhaolian Lu, Zhenguo Lin (2019). \href{https://doi.org/10.1101/gr.245456.118}{Pervasive and dynamic transcription initiation in Saccharomyces cerevisiae}. \textit{Genome Research} · \nolinkurl{10.1101/gr.245456.118}
+
+\bibitem{r5} Christophe Malabat, Frank Feuerbach, Laurence Ma, Cosmin Saveanu, Alain Jacquier (2015). \href{https://doi.org/10.7554/elife.06722}{Quality control of transcription start site selection by nonsense-mediated-mRNA decay}. \textit{eLife} · \nolinkurl{10.7554/elife.06722}
+
+\bibitem{r6} Joshua A. Arribere, Wendy V. Gilbert (2013). \href{https://doi.org/10.1101/gr.150342.112}{Roles for transcript leaders in translation and mRNA decay revealed by transcript leader sequencing}. \textit{Genome Research} · \nolinkurl{10.1101/gr.150342.112}
+
+\bibitem{r7} April Rich, Omer Acar, Anne-Ruxandra Carvunis (2024). \href{https://doi.org/10.1186/s13059-024-03287-7}{Massively integrated coexpression analysis reveals transcriptional regulation, evolution and cellular implications of the yeast noncanonical translatome}. \textit{Genome Biology} · \nolinkurl{10.1186/s13059-024-03287-7}
+
+\bibitem{r8} G Lynn Law, Kellie S Bickel, Vivian L MacKay, David R Morris (2006). \href{https://doi.org/10.1186/gb-2005-6-13-r111}{The undertranslated transcriptome reveals widespread translational silencing by alternative 5' transcript leaders}. \textit{Genome Biology} · \nolinkurl{10.1186/gb-2005-6-13-r111}
+
+\bibitem{r9} Pieter Spealman, Armaghan W. Naik, Gemma E. May, Scott Kuersten, Lindsay Freeberg, Robert F. Murphy, Joel McManus (2017). \href{https://doi.org/10.1101/gr.221507.117}{Conserved non-AUG uORFs revealed by a novel regression analysis of ribosome profiling data}. \textit{Genome Research} · \nolinkurl{10.1101/gr.221507.117}
+
+\bibitem{r10} Shardul D. Kulkarni, Fujun Zhou, Neelam Dabas Sen, Hongen Zhang, Alan G. Hinnebusch, Jon R. Lorsch (2019). \href{https://doi.org/10.1186/s12915-019-0718-5}{Temperature-dependent regulation of upstream open reading frame translation in S. cerevisiae}. \textit{BMC Biology} · \nolinkurl{10.1186/s12915-019-0718-5}
+
+\bibitem{r11} Minghao Chia, Cai Li, Sueli Marques, Vicente Pelechano, Nicholas M. Luscombe, Folkert J. van Werven (2021). \href{https://doi.org/10.1186/s13059-020-02245-3}{High-resolution analysis of cell-state transitions in yeast suggests widespread transcriptional tuning by alternative starts}. \textit{Genome Biology} · 10.1186/s13059-020-02245-3 · \href{https://doi.org/10.1186/s13059-021-02274-6}{Author correction} (Affiliation 2 clarified.)
+
+\bibitem{r12} Yue Yun, T.M. Ayodele Adesanya, Robi D. Mitra (2012). \href{https://doi.org/10.1101/gr.117366.110}{A systematic study of gene expression variation at single-nucleotide resolution reveals widespread regulatory roles for uAUGs}. \textit{Genome Research} · \nolinkurl{10.1101/gr.117366.110}
+
+\bibitem{r13} Xi Wang, Jingyi Hou, Claudia Quedenau, Wei Chen (2016). \href{https://doi.org/10.15252/msb.20166941}{Pervasive isoform-specific translational regulation via alternative transcription start sites in mammals}. \textit{Molecular Systems Biology} · \nolinkurl{10.15252/msb.20166941}
+
+\bibitem{r14} Ramona Weber, Umesh Ghoshdastider, Daniel Spies, Clara Duré, Fabiola Valdivia-Francia, Merima Forny, Mark Ormiston, Peter F. Renz, David Taborsky, Merve Yigit, Martino Bernasconi, Homare Yamahachi, Ataman Sendoel (2022). \href{https://doi.org/10.1038/s41388-022-02578-2}{Monitoring the 5\ensuremath{^{\prime}}UTR landscape reveals isoform switches to drive translational efficiencies in cancer}. \textit{Oncogene} · \nolinkurl{10.1038/s41388-022-02578-2}
+
+\bibitem{r15} Xiangwei Gao, Ji Wan, Botao Liu, Ming Ma, Ben Shen, Shu-Bing Qian (2014). \href{https://doi.org/10.1038/nmeth.3208}{Quantitative profiling of initiating ribosomes in vivo}. \textit{Nature Methods} · \nolinkurl{10.1038/nmeth.3208}
+
+\bibitem{r16} Peng Zhang, Dandan He, Yi Xu, Jiakai Hou, Bih-Fang Pan, Yunfei Wang, Tao Liu, Christel M. Davis, Erik A. Ehli, Lin Tan, Feng Zhou, Jian Hu, Yonghao Yu, Xi Chen, Tuan M. Nguyen, Jeffrey M. Rosen, David H. Hawke, Zhe Ji, Yiwen Chen (2017). \href{https://doi.org/10.1038/s41467-017-01981-8}{Genome-wide identification and differential analysis of translational initiation}. \textit{Nature Communications} · \nolinkurl{10.1038/s41467-017-01981-8}
+
+\bibitem{r17} Guo-Liang Chew, Andrea Pauli, Alexander F. Schier (2016). \href{https://doi.org/10.1038/ncomms11663}{Conservation of uORF repressiveness and sequence features in mouse, human and zebrafish}. \textit{Nature Communications} · \nolinkurl{10.1038/ncomms11663}
+
+\bibitem{r18} Yuanqiang Sun, Yuange Duan, Peixiang Gao, Chenlu Liu, Kaichun Jin, Shengqian Dou, Wenxiong Tang, Hong Zhang, Jian Lu (2025). \href{https://doi.org/10.7554/elife.104074}{Upstream open reading frames buffer translational variability during Drosophila evolution and development}. \textit{eLife} · \nolinkurl{10.7554/elife.104074}
+
+\bibitem{r19} Gábor Csárdi, Alexander Franks, David S. Choi, Edoardo M. Airoldi, D. Allan Drummond (2015). \href{https://doi.org/10.1371/journal.pgen.1005206}{Accounting for Experimental Noise Reveals That mRNA Levels, Amplified by Post-Transcriptional Processes, Largely Determine Steady-State Protein Levels in Yeast}. \textit{PLOS Genetics} · \nolinkurl{10.1371/journal.pgen.1005206}
+
+\bibitem{r20} Christian Oertlin, Julie Lorent, Carl Murie, Luc Furic, Ivan Topisirovic, Ola Larsson (2019). \href{https://doi.org/10.1093/nar/gkz223}{Generally applicable transcriptome-wide analysis of translation using anota2seq}. \textit{Nucleic Acids Research} · \nolinkurl{10.1093/nar/gkz223}
+
+\bibitem{r21} C. Joel McManus, Gemma E. May, Pieter Spealman, Alan Shteyman (2013). \href{https://doi.org/10.1101/gr.164996.113}{Ribosome profiling reveals post-transcriptional buffering of divergent gene expression in yeast}. \textit{Genome Research} · \nolinkurl{10.1101/gr.164996.113}
+
+\bibitem{r22} David E. Weinberg, Premal Shah, Stephen W. Eichhorn, Jeffrey A. Hussmann, Joshua B. Plotkin, David P. Bartel (2016). \href{https://doi.org/10.1016/j.celrep.2016.01.043}{Improved Ribosome-Footprint and mRNA Measurements Provide Insights into Dynamics and Regulation of Yeast Translation}. \textit{Cell Reports} · \nolinkurl{10.1016/j.celrep.2016.01.043}
+
+\bibitem{r23} Maxim V. Gerashchenko, Vadim N. Gladyshev (2014). \href{https://doi.org/10.1093/nar/gku671}{Translation inhibitors cause abnormalities in ribosome profiling experiments}. \textit{Nucleic Acids Research} · \nolinkurl{10.1093/nar/gku671}
+
+\bibitem{r24} William R. Blevins, Teresa Tavella, Simone G. Moro, Bernat Blasco-Moreno, Adrià Closa-Mosquera, Juana Díez, Lucas B. Carey, M. Mar Albà (2019). \href{https://doi.org/10.1038/s41598-019-47424-w}{Extensive post-transcriptional buffering of gene expression in the response to severe oxidative stress in baker’s yeast}. \textit{Scientific Reports} · \nolinkurl{10.1038/s41598-019-47424-w}
+
+\bibitem{r25} Jimmy Ly, Eric M Smith, Matteo Di Bernardo, Yi Fei Tao, Elizabeth M Black, Ekaterina Khalizeva, Iain M Cheeseman (2026). \href{https://doi.org/10.1038/s44319-026-00776-7}{5\ensuremath{^{\prime}} UTR length shapes alternative N-terminal protein isoforms across cancers and in rare disease}. \textit{EMBO Reports} · \nolinkurl{10.1038/s44319-026-00776-7}
+
+\bibitem{r26} Asia Mendelevich, Svetlana Vinogradova, Saumya Gupta, Andrey A. Mironov, Shamil R. Sunyaev, Alexander A. Gimelbrant (2021). \href{https://doi.org/10.1038/s41467-021-23544-8}{Replicate sequencing libraries are important for quantification of allelic imbalance}. \textit{Nature Communications} · \nolinkurl{10.1038/s41467-021-23544-8}
+
+\bibitem{r27} Alexander P. Fields, Edwin H. Rodriguez, Marko Jovanovic, Noam Stern-Ginossar, Brian J. Haas, Philipp Mertins, Raktima Raychowdhury, Nir Hacohen, Steven A. Carr, Nicholas T. Ingolia, Aviv Regev, Jonathan S. Weissman (2015). \href{https://doi.org/10.1016/j.molcel.2015.11.013}{A Regression-Based Analysis of Ribosome-Profiling Data Reveals a Conserved Complexity to Mammalian Translation}. \textit{Molecular Cell} · \nolinkurl{10.1016/j.molcel.2015.11.013}
+
+\bibitem{r28} Alper Celik, Richard Baker, Feng He, Allan Jacobson (2017). \href{https://doi.org/10.1261/rna.060541.116}{High-resolution profiling of NMD targets in yeast reveals translational fidelity as a basis for substrate selection}. \textit{RNA} · \nolinkurl{10.1261/rna.060541.116}
+
+\bibitem{r29} Robin Ganesan, Kotchaphorn Mangkalaphiban, Richard Baker, Feng He, Allan Jacobson (2022). \href{https://doi.org/10.1261/rna.079416.122}{Ribosome-bound Upf1 forms distinct 80S complexes and conducts mRNA surveillance}. \textit{RNA} · \nolinkurl{10.1261/rna.079416.122}
+
+\bibitem{r30} David J. Young, Yuejun Wang, Nicholas R. Guydosh (2026). \href{https://doi.org/10.1038/s41467-026-78838-6}{Identification of translation events that drive nonsense-mediated mRNA decay reveals functional roles for alternative RNA isoforms}. \textit{Nature Communications} · \nolinkurl{10.1038/s41467-026-78838-6}
+
+\bibitem{r31} Megan Peccarelli, Taylor D. Scott, Bessie W. Kebaara (2019). \href{https://doi.org/10.1002/1873-3468.13545}{Nonsense-mediated mRNA decay of the ferric and cupric reductase mRNAs FRE1 and FRE2 in Saccharomyces cerevisiae}. \textit{FEBS Letters} · \nolinkurl{10.1002/1873-3468.13545}
+
+\bibitem{r32} Jacqueline Carroll, Jana Chao, Bessie W. Kebaara (2026). \href{https://doi.org/10.21203/rs.3.rs-11245789/v1}{Differential regulation of the Saccharomyces cerevisiae iron regulon by the nonsense- mediated mRNA decay pathway under iron scarcity}. \textit{Preprint · Research Square} · \nolinkurl{10.21203/rs.3.rs-11245789/v1}
+
+\bibitem{r33} Shilpa Rao, Aden Y. Le, Logan Persyn, Can Cenik (2026). \href{https://doi.org/10.1186/s13059-026-04010-4}{Translational buffering tunes gene expression in mice and humans}. \textit{Genome Biology} · \nolinkurl{10.1186/s13059-026-04010-4}
+
+\bibitem{r34} Karl Pearson (1897). \href{https://doi.org/10.1098/rspl.1896.0076}{Mathematical contributions to the theory of evolution.—On a form of spurious correlation which may arise when indices are used in the measurement of organs}. \textit{Proceedings of the Royal Society of London} · \nolinkurl{10.1098/rspl.1896.0076}
+
+\bibitem{r35} Richard A. Kronmal (1993). \href{https://doi.org/10.2307/2983064}{Spurious Correlation and the Fallacy of the Ratio Standard Revisited}. \textit{Journal of the Royal Statistical Society. Series A (Statistics in Society)} · \nolinkurl{10.2307/2983064}
+
+\bibitem{r36} Ola Larsson, Nahum Sonenberg, Robert Nadon (2010). \href{https://doi.org/10.1073/pnas.1006821107}{Identification of differential translation in genome wide studies}. \textit{Proceedings of the National Academy of Sciences} · \nolinkurl{10.1073/pnas.1006821107}
+
+\bibitem{r37} Ola Larsson, Nahum Sonenberg, Robert Nadon (2011). \href{https://doi.org/10.1093/bioinformatics/btr146}{anota: analysis of differential translation in genome-wide studies}. \textit{Bioinformatics} · \nolinkurl{10.1093/bioinformatics/btr146}
+
+\bibitem{r38} Art B. Owen (2013). \href{https://doi.org/10.1137/120876782}{Variance Components and Generalized Sobol' Indices}. \textit{SIAM/ASA Journal on Uncertainty Quantification} · \nolinkurl{10.1137/120876782}
+
+\bibitem{r39} Frank W. Albert, Dale Muzzey, Jonathan S. Weissman, Leonid Kruglyak (2014). \href{https://doi.org/10.1371/journal.pgen.1004692}{Genetic Influences on Translation in Yeast}. \textit{PLoS Genetics} · \nolinkurl{10.1371/journal.pgen.1004692}
+
+\bibitem{r40} Rakesh Kumar, Gemma May, Neelam Dabas Sen, C Joel McManus, Alan G Hinnebusch (2026). \href{https://doi.org/10.1093/nar/gkag427}{Suppression of upstream ORF translation is not a widespread mechanism of translational stimulation by yeast helicase Ded1}. \textit{Nucleic Acids Research} · \nolinkurl{10.1093/nar/gkag427}
+
+\bibitem{r41} W. James Kent, Charles W. Sugnet, Terrence S. Furey, Krishna M. Roskin, Tom H. Pringle, Alan M. Zahler, and David Haussler (2002). \href{https://doi.org/10.1101/gr.229102}{The Human Genome Browser at UCSC}. \textit{Genome Research} · \nolinkurl{10.1101/gr.229102}
+
+\bibitem{r42} Stacia R Engel, Suzi Aleksander, Robert S Nash, Edith D Wong, Shuai Weng, Stuart R Miyasato, Gavin Sherlock, J Michael Cherry (2024). \href{https://doi.org/10.1093/genetics/iyae185}{Saccharomyces Genome Database: advances in genome annotation, expanded biochemical pathways, and other key enhancements}. \textit{GENETICS} · \nolinkurl{10.1093/genetics/iyae185}
+
+\bibitem{r43} Tanya Barrett, Stephen E. Wilhite, Pierre Ledoux, Carlos Evangelista, Irene F. Kim, Maxim Tomashevsky, Kimberly A. Marshall, Katherine H. Phillippy, Patti M. Sherman, Michelle Holko, Andrey Yefanov, Hyeseung Lee, Naigong Zhang, Cynthia L. Robertson, Nadezhda Serova, Sean Davis, Alexandra Soboleva (2012). \href{https://doi.org/10.1093/nar/gks1193}{NCBI GEO: archive for functional genomics data sets—update}. \textit{Nucleic Acids Research} · \nolinkurl{10.1093/nar/gks1193}
+
+\bibitem{r44} Charles R. Harris, K. Jarrod Millman, Stéfan J. van der Walt, Ralf Gommers, Pauli Virtanen, David Cournapeau, Eric Wieser, Julian Taylor, Sebastian Berg, Nathaniel J. Smith, Robert Kern, Matti Picus, Stephan Hoyer, Marten H. van Kerkwijk, Matthew Brett, Allan Haldane, Jaime Fernández del Río, Mark Wiebe, Pearu Peterson, Pierre Gérard-Marchant, Kevin Sheppard, Tyler Reddy, Warren Weckesser, Hameer Abbasi, Christoph Gohlke, Travis E. Oliphant (2020). \href{https://doi.org/10.1038/s41586-020-2649-2}{Array programming with NumPy}. \textit{Nature} · \nolinkurl{10.1038/s41586-020-2649-2}
+
+\bibitem{r45} Wes McKinney (2010). \href{https://doi.org/10.25080/majora-92bf1922-00a}{Data Structures for Statistical Computing in Python}. \textit{Proceedings of the Python in Science Conference} · \nolinkurl{10.25080/majora-92bf1922-00a}
+
+\bibitem{r46} Pauli Virtanen, Ralf Gommers, Travis E. Oliphant, Matt Haberland, Tyler Reddy, David Cournapeau, Evgeni Burovski, Pearu Peterson, Warren Weckesser, Jonathan Bright, Stéfan J. van der Walt, Matthew Brett, Joshua Wilson, K. Jarrod Millman, Nikolay Mayorov, Andrew R. J. Nelson, Eric Jones, Robert Kern, Eric Larson, C J Carey, İlhan Polat, Yu Feng, Eric W. Moore, Jake VanderPlas, Denis Laxalde, Josef Perktold, Robert Cimrman, Ian Henriksen, E. A. Quintero, Charles R. Harris, Anne M. Archibald, Antônio H. Ribeiro, Fabian Pedregosa, Paul van Mulbregt, SciPy 1.0 Contributors (2020). \href{https://doi.org/10.1038/s41592-019-0686-2}{SciPy 1.0: fundamental algorithms for scientific computing in Python}. \textit{Nature Methods} · 10.1038/s41592-019-0686-2 · \href{https://doi.org/10.1038/s41592-020-0772-5}{Author correction} (Box 1 heading and associated text.)
+
+\bibitem{r47} John D. Hunter (2007). \href{https://doi.org/10.1109/mcse.2007.55}{Matplotlib: A 2D Graphics Environment}. \textit{Computing in Science \& Engineering} · \nolinkurl{10.1109/mcse.2007.55}
+
+\end{thebibliography}
+\end{document}
