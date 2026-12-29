@@ -13,8 +13,8 @@
 \clubpenalty=10000 \widowpenalty=10000
 \raggedbottom
 \linespread{1.105}
-\renewcommand{\bibfont}{\linespread{1.075}\small\raggedright}
-\setlength{\bibsep}{5.3pt}
+\renewcommand{\bibfont}{\linespread{1.02}\small\raggedright}
+\setlength{\bibsep}{3.4pt}
 \newcommand{\mkhead}[1]{\Needspace{6\baselineskip}\section*{#1}\addcontentsline{toc}{section}{#1}}
 \newcommand{\mksub}[1]{\Needspace{5\baselineskip}\subsection*{#1}}
 \newcommand{\codeword}[1]{{\small\ttfamily #1}}
@@ -33,29 +33,29 @@
 \maketitle
 \vspace{-1.1em}
 \begin{abstract}
-Coding RNA can enter both a measure of transcript leader abundance and a comparison of coding RNA with ribosome footprints. Its opposite signs create a potential source of negative correlation. We changed which RNA libraries supplied the two axes while keeping the footprint contrast fixed. Across 2,655 yeast genes, pooled correlation moved from \ensuremath{-}0.068 with shared libraries to +0.047 with separate libraries. The sign reversal was present for all nine starting pairs in this panel. When coverage was screened separately using a stricter 20 RPM threshold, only two of nine pilot choices retained a reversal. In matched upstream and downstream windows, reuse depressed correlations in both regions. We derive a covariance decomposition for any subset of reused indices. The consistent result is the downward shift with reuse. The sign of the residual association depends on the window and coverage filter.
+An excess of coding RNA reads can lower an estimate of relative leader abundance while raising the measured excess of coding RNA over ribosome footprints. How much of the association between these quantities depends on using the same RNA library twice? We changed which RNA libraries supplied the two axes while keeping the footprint contrast fixed. Across 2,655 yeast genes, pooled correlation moved from \ensuremath{-}0.068 with shared libraries to +0.047 with separate libraries. The sign reversal was present for all nine starting pairs in this panel. When coverage was screened separately using a stricter 20 RPM threshold, only two of nine pilot choices retained a reversal. In matched upstream and downstream windows, reuse depressed correlations in both regions. We derive a covariance decomposition for any subset of reused indices. Reuse consistently shifted the correlation downwards, whereas the window and coverage filter determined whether it crossed zero.
 \end{abstract}
 {\raggedright\noindent\textbf{Keywords}\quad ribosome profiling, coding RNA, shared denominators, nonsense-mediated decay, replicate dependence\par}
 
 \mkhead{Introduction}
 
-Transcript boundaries,\cite{r1,r4} decay \cite{r5} and regulation by leader sequence \cite{r2,r3,r6} change the meaning of regional RNA counts. Noncanonical translation \cite{r7} and low polysome association \cite{r8} can coexist with transcription. An upstream event can depend on start identity,\cite{r9} temperature \cite{r10} or cellular state \cite{r11} and can affect both RNA and protein levels.\cite{r12}
+Two transcripts from the same yeast gene can share a coding sequence while only the longer one carries an upstream start. If the longer transcript becomes more stable, coding RNA may accumulate without a proportional increase in ribosomes on the main coding sequence. Changes in transcript boundaries,\cite{r1,r4} decay \cite{r5} and regulation by the leader \cite{r2,r3,r6} can therefore alter what a regional RNA count measures. The fraction of host messages that carry an upstream site is itself sensitive to which molecules enter the denominator.\cite{gs11}
 
-Alternative promoters and ends,\cite{r13,r14} splice assignment,\cite{r15} initiation-site detection \cite{r16} and variation in upstream repression \cite{r17} complicate comparisons even between independent samples. Biological buffering has separate developmental,\cite{r18} comparative \cite{r21} and expression-based evidence.\cite{r24,r33}
+The biological interpretation is particularly delicate when noncanonical translation \cite{r7} coexists with low polysome association.\cite{r8} An upstream event may affect both RNA and protein levels,\cite{r12} with consequences that depend on start identity,\cite{r9} temperature \cite{r10} and cellular state.\cite{r11} Alternative promoters and ends,\cite{r13,r14} splice assignment,\cite{r15} initiation-site detection \cite{r16} and variation in upstream repression \cite{r17} further complicate comparisons between samples. Evidence for buffering comes from developmental,\cite{r18} comparative \cite{r21} and expression studies.\cite{r24,r33}
 
-Holding footprint measurements fixed isolates library sharing. Noise and ratio adjustment,\cite{r19,r20} footprint protocols,\cite{r22,r23} alternative protein termini,\cite{r25} replicate variability \cite{r26} and assignment of overlapping reads \cite{r27} remain relevant. Decay studies \cite{r28,r29,r30} and condition-specific examples \cite{r31,r32} provide biological reasons for observing a change in regional signal.
+A difficulty arises even if the underlying biology is held fixed. The same coding reads may be used to scale the leader measurement and to compare RNA with footprints. A sampling fluctuation then enters the two contrasts with opposite signs. By keeping the footprint measurements fixed and changing which RNA libraries are shared, we can measure the contribution of reuse within a single experiment.
 
 \mkhead{Why this matters for noncanonical translation}
 
 Pearson described how functions of independent measurements can become correlated when an input is shared.\cite{r34} Kronmal developed the implications for regression with ratios.\cite{r35} In translation specifically, Larsson and colleagues showed that log ratios can correlate mechanically with cytosolic RNA \cite{r36} and implemented partial-variance analysis in anota.\cite{r37} Our comparison changes which library measurements enter the two contrasts while keeping the biological comparison fixed.
 
-Two transcripts from the same gene can carry different upstream starts. Preferential stabilization of the longer transcript could raise the amount of coding RNA without a proportional increase in the number of ribosomes on the main coding sequence. A tempting test uses the same RNA library twice, once to infer relative leader usage and once to normalize the coding footprints. A random excess of coding reads lowers the first quantity and raises the second.
+Separating the libraries addresses one source of dependence. The measurements still reflect noise and ratio adjustment,\cite{r19,r20} footprint protocols,\cite{r22,r23} alternative protein termini,\cite{r25} replicate variability \cite{r26} and the assignment of overlapping reads.\cite{r27} Decay studies \cite{r28,r29,r30} and condition-specific examples \cite{r31,r32} give biological reasons for a regional signal to persist after separation.
 
 Spurious correlations in ratio-based translation analysis are well established. \href{https://doi.org/10.1093/nar/gkz223}{Oertlin and colleagues} developed an approach to differential translation that addresses this problem. \href{https://doi.org/10.1371/journal.pgen.1005206}{Csárdi and colleagues} analysed measurement reliability and correlated errors in yeast RNA and protein data. \href{https://doi.org/10.1186/s13059-026-04010-4}{Rao and colleagues} investigated buffering in mammals using several measurements of translation. Our question concerns two \emph{different contrasts}, and how much their measured covariance changes when exactly one, both or neither of the RNA libraries is shared. The algebra builds on standard balanced analysis of variance. The candidate contribution is its use as a reproducible diagnostic in a transcript-leader analysis.
 
 \mkhead{A sign change under the same biological comparison}
 
-We analysed the processed data of \href{https://doi.org/10.1038/s41467-026-78838-6}{Young, Wang and Guydosh} from \href{https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE308938}{GSE308938}. They mapped translation events associated with nonsense-mediated decay (NMD). We used three wild-type and three UPF1-loss RNA libraries along with two 80S ribosome libraries per state. For gene $g$, let $L$ be RNA density 175 to 25 nucleotides before its annotated start, $B$ interior coding RNA density and $F$ interior 80S footprint density. Write $\Delta$ for the log change from wild type to UPF1 loss. We analysed
+To compare the two designs without changing the perturbation, we needed replicate RNA libraries from each state and a common set of footprints. We analysed the processed data of \href{https://doi.org/10.1038/s41467-026-78838-6}{Young, Wang and Guydosh} from \href{https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE308938}{GSE308938}. They mapped translation events associated with nonsense-mediated decay (NMD). We used three wild-type and three UPF1-loss RNA libraries along with two 80S ribosome libraries per state. For gene $g$, let $L$ be RNA density 175 to 25 nucleotides before its annotated start, $B$ interior coding RNA density and $F$ interior 80S footprint density. Write $\Delta$ for the log change from wild type to UPF1 loss. We analysed
 
 \[X=\Delta\log_2 L-\Delta\log_2 B,\qquad Y=\Delta\log_2 B-\Delta\log_2 F .\]
 
@@ -89,7 +89,7 @@ For the log contrasts, the paired difference was \ensuremath{-}0.115 with an app
 
 \mkhead{A direct estimate of the covariance contribution}
 
-Let $i$ and $j$ index the RNA libraries in wild type and loss, respectively. Center each vector of gene values at each pair of indices. Denote the gene-average inner product by $\langle u,v\rangle=G^{-1}\sum_g u_g v_g$. Write $C_{=}$ for the average inner product between $X_{ij}$ and $Y_{ij}$ and $C_{\ne}$ for the average between $X_{ij}$ and $Y_{kl}$ with $i\ne k$ and $j\ne l$.
+The change in sign raises a quantitative question. How much does sharing each RNA measurement contribute to the covariance when the footprint contrast stays fixed? Let $i$ and $j$ index the RNA libraries in wild type and loss, respectively. Center each vector of gene values at each pair of indices. Denote the gene-average inner product by $\langle u,v\rangle=G^{-1}\sum_g u_g v_g$. Write $C_{=}$ for the average inner product between $X_{ij}$ and $Y_{ij}$ and $C_{\ne}$ for the average between $X_{ij}$ and $Y_{kl}$ with $i\ne k$ and $j\ne l$.
 
 For an additive contrast and $n_c$ libraries in each state $c$, let $X^c_i$ denote the mean at library $i$ of state $c$ over the other index, minus the grand mean. Define $Y^c_i$ in the same way. Then
 
@@ -169,8 +169,8 @@ In the 2,655-host panel the nine reused correlations ranged from \ensuremath{-}0
 \legendtext{\textbf{Figure 5.} Library-specific correlations on the same 3,009 hosts. a, Upstream window. b, Downstream window. Orange shows a reused library pair. Teal shows the mean of four correlations using disjoint RNA pairs for the second axis. Thin teal lines span those four values. Rows index libraries within wild type and UPF1 loss. The footprint contrast stays fixed\cite{r30}.}
 \end{figure}
 
-On the 3,009 matched hosts, all nine starting pairs again changed sign upstream when compared with their separate averages. Only three of nine changed sign downstream, although all nine shifted upward. Removing the explicit coding denominator by comparing upstream to downstream RNA gave no sign changes. The libraries recur across rows. The nine choices describe sensitivity to the available libraries, without providing nine independent tests. The stricter pilot analysis asks a different question because it reserves libraries for screening and changes which genes qualify.
-
+On the 3,009 matched hosts, all nine starting pairs again changed sign upstream when compared with their separate averages. Only three of nine changed sign downstream, although all nine shifted upward. Removing the explicit coding denominator by comparing upstream to downstream RNA gave no sign changes. Because the same libraries recur across rows, the nine choices measure sensitivity to library selection and cannot be treated as independent tests. The stricter pilot analysis asks a different question because it reserves libraries for screening and changes which genes qualify.
+The direction of the shift depends on how the shared measurement enters the two quantities. In a sequencing calibration experiment, exchanging the roles of the sites reversed the effect of reuse on agreement.\cite{gs6} Here the coding measurement enters the two contrasts with opposite signs. The useful diagnostic in both cases is to trace the contribution of the same reading to each comparison before interpreting their association.
 \FloatBarrier
 \mkhead{Methods and scope}
 
@@ -288,5 +288,7 @@ OpenAI Codex was used extensively to develop research questions, write and run a
 
 \bibitem{r47} John D. Hunter (2007). \href{https://doi.org/10.1109/mcse.2007.55}{Matplotlib: A 2D Graphics Environment}. \textit{Computing in Science \& Engineering} · \nolinkurl{10.1109/mcse.2007.55}
 
+\bibitem{gs11} Gounder R, Schmidt S. How often do yeast messenger RNAs carry an upstream reading frame? Zenodo preprint (2026). \href{https://doi.org/10.5281/zenodo.25598320}{10.5281/zenodo.25598320}.
+\bibitem{gs6} Gounder R, Schmidt S. Reusing calibration readings can raise or lower apparent replication across sequencing sites. Zenodo preprint (2026). \href{https://doi.org/10.5281/zenodo.25732215}{10.5281/zenodo.25732215}.
 \end{thebibliography}
 \end{document}
